@@ -77,8 +77,11 @@ Publish a single-file exe:
 
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
-.\publish\...\lswitch-gui.exe
+.\bin\Release\net10.0-windows\win-x64\publish\lswitch-gui.exe
 ```
+
+The self-contained single-file exe is ~116 MB (bundles the .NET runtime and
+WinForms); it needs no .NET installation on the target machine.
 
 ## Limitations
 
