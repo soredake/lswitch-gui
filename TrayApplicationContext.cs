@@ -9,47 +9,59 @@ namespace LswitchGui;
 public sealed class TrayApplicationContext : ApplicationContext
 {
     private readonly AppSettings _settings;
+    private readonly bool _elevated;
     private readonly KeyboardHook _hook = new();
     private readonly NotifyIcon _notifyIcon = new();
     private readonly ContextMenuStrip _menu = new();
     private readonly ToolStripMenuItem _statusItem = new() { Enabled = false };
     private readonly ToolStripMenuItem _enabledItem = new("Enabled");
+    private readonly ToolStripMenuItem _elevateItem = new();
     private readonly ToolStripMenuItem _autoStartItem = new("Start with Windows");
-    private readonly Dictionary<int, ToolStripMenuItem> _keyItems = new();
+    private readonly ToolStripMenuItem _autoStartElevatedItem = new("Elevate on autostart");
+    private readonly ToolStripMenuItem _keyMenu = new("Choose switch key");
     private readonly Icon _enabledIcon = IconFactory.Create(enabled: true);
     private readonly Icon _disabledIcon = IconFactory.Create(enabled: false);
     private SettingsForm? _settingsForm;
     private string? _autoStartError;
     private bool _exiting;
 
-    public TrayApplicationContext(AppSettings settings, bool openSettingsAtStartup = false)
+    public TrayApplicationContext(AppSettings settings, bool elevated, bool openSettingsAtStartup = false)
     {
         _settings = settings;
+        _elevated = elevated;
 
         _enabledItem.Click += (_, _) =>
         {
             _settings.Enabled = !_settings.Enabled;
             ApplyAndSave();
         };
+
+        if (_elevated)
+        {
+            _elevateItem.Text = "Running as administrator";
+            _elevateItem.Enabled = false;
+        }
+        else
+        {
+            _elevateItem.Text = "Restart as administrator...";
+            _elevateItem.Click += (_, _) => RestartElevated();
+        }
+
         _autoStartItem.Click += (_, _) =>
         {
             _settings.AutoStart = !_settings.AutoStart;
+            if (!_settings.AutoStart)
+            {
+                _settings.AutoStartElevated = false;
+            }
+
             ApplyAndSave();
         };
-
-        var keyMenu = new ToolStripMenuItem("Choose switch key");
-        foreach (var key in SwitchKey.WithCustom(_settings.KeyCode))
+        _autoStartElevatedItem.Click += (_, _) =>
         {
-            var item = new ToolStripMenuItem(key.Label);
-            var vkCode = key.VkCode;
-            item.Click += (_, _) =>
-            {
-                _settings.KeyCode = vkCode;
-                ApplyAndSave();
-            };
-            keyMenu.DropDownItems.Add(item);
-            _keyItems[vkCode] = item;
-        }
+            _settings.AutoStartElevated = !_settings.AutoStartElevated;
+            ApplyAndSave();
+        };
 
         var settingsItem = new ToolStripMenuItem("Settings...");
         settingsItem.Click += (_, _) => OpenSettings();
@@ -62,8 +74,11 @@ public sealed class TrayApplicationContext : ApplicationContext
             _statusItem,
             new ToolStripSeparator(),
             _enabledItem,
+            _elevateItem,
+            new ToolStripSeparator(),
             _autoStartItem,
-            keyMenu,
+            _autoStartElevatedItem,
+            _keyMenu,
             new ToolStripSeparator(),
             settingsItem,
             new ToolStripSeparator(),
@@ -105,7 +120,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         try
         {
             // Adopts the current exe path, repairing a stale Run value after a move.
-            AutostartService.SetEnabled(_settings.AutoStart);
+            AutostartService.SetEnabled(_settings.AutoStart, _settings.AutoStartElevated);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or SecurityException)
         {
@@ -137,14 +152,13 @@ public sealed class TrayApplicationContext : ApplicationContext
     {
         _enabledItem.Checked = _settings.Enabled;
         _autoStartItem.Checked = _settings.AutoStart;
-        foreach (var (vkCode, item) in _keyItems)
-        {
-            item.Checked = vkCode == _settings.KeyCode;
-        }
+        _autoStartElevatedItem.Enabled = _settings.AutoStart;
+        _autoStartElevatedItem.Checked = _settings.AutoStartElevated;
+        RefreshKeyMenu();
 
         _statusItem.Text = _settings.Enabled
             ? (_autoStartError is null
-                ? $"Active — {SwitchKeyName} switches language"
+                ? $"{(_elevated ? "Active (admin)" : "Active")} — {SwitchKeyName} switches language"
                 : $"Active — auto-start failed: {_autoStartError}")
             : "Disabled";
 
@@ -154,8 +168,42 @@ public sealed class TrayApplicationContext : ApplicationContext
             _notifyIcon.Icon = icon;
         }
 
-        var tooltip = $"lswitch-gui ({(_settings.Enabled ? "enabled" : "disabled")}) — {SwitchKeyName}";
+        var tooltip = $"lswitch-gui ({(_settings.Enabled ? "enabled" : "disabled")}{(_elevated ? ", admin" : string.Empty)}) — {SwitchKeyName}";
         _notifyIcon.Text = tooltip.Length <= 63 ? tooltip : tooltip[..63];
+    }
+
+    /// <summary>
+    /// Rebuilds the tray submenu: the curated keys plus the stored code when it is
+    /// custom, so a key captured in Settings also appears here.
+    /// </summary>
+    private void RefreshKeyMenu()
+    {
+        _keyMenu.DropDownItems.Clear();
+        foreach (var key in SwitchKey.WithCustom(_settings.KeyCode))
+        {
+            var vkCode = key.VkCode;
+            var item = new ToolStripMenuItem(key.Label) { Checked = vkCode == _settings.KeyCode };
+            item.Click += (_, _) =>
+            {
+                _settings.KeyCode = vkCode;
+                ApplyAndSave();
+            };
+            _keyMenu.DropDownItems.Add(item);
+        }
+    }
+
+    /// <summary>
+    /// Superf4's "Elevate" action: launch an elevated copy of this exe (UAC) and
+    /// quit this one so only the elevated instance stays in the tray.
+    /// </summary>
+    private void RestartElevated()
+    {
+        if (ElevationService.TryStartElevated() is null)
+        {
+            return; // UAC prompt declined or launch failed; keep running as-is
+        }
+
+        ExitApp();
     }
 
     private void OpenSettings()
@@ -164,7 +212,8 @@ public sealed class TrayApplicationContext : ApplicationContext
         {
             _settingsForm = new SettingsForm(
                 _settings,
-                SwitchKey.WithCustom(_settings.KeyCode),
+                _elevated,
+                restartElevated: RestartElevated,
                 onChanged: ApplyAndSave)
             {
                 Icon = _settings.Enabled ? _enabledIcon : _disabledIcon,

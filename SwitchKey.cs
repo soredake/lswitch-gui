@@ -34,7 +34,14 @@ public sealed record SwitchKey(Keys Key, string DisplayName, string? Note = null
 
     public static SwitchKey? Find(int vkCode) => All.FirstOrDefault(k => k.VkCode == vkCode);
 
-    public static SwitchKey Custom(int vkCode) => new((Keys)vkCode, $"Custom key (VK {vkCode})");
+    /// <summary>Human name from the <see cref="Keys"/> enum, falling back to the VK number.</summary>
+    public static string Describe(int vkCode)
+    {
+        var name = ((Keys)vkCode).ToString();
+        return name.All(char.IsAsciiDigit) ? $"VK {vkCode}" : name;
+    }
+
+    public static SwitchKey Custom(int vkCode) => new((Keys)vkCode, Describe(vkCode), "custom");
 
     /// <summary>The curated list, plus a custom entry when the stored code is not curated.</summary>
     public static IReadOnlyList<SwitchKey> WithCustom(int vkCode)

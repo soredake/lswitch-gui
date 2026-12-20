@@ -13,9 +13,13 @@ public static class AutostartService
 
     public const string ValueName = "lswitch-gui";
 
-    public static string CurrentExePath => Environment.ProcessPath ?? Application.ExecutablePath;
+    /// <summary>Switch that asks startup to hand off to an elevated instance (superf4 uses "-elevate").</summary>
+    public const string ElevateArgument = "-elevate";
 
-    public static string BuildCommand(string exePath) => $"\"{exePath}\"";
+    public static string CurrentExePath => ElevationService.ExePath;
+
+    public static string BuildCommand(string exePath, bool elevated = false) =>
+        elevated ? $"\"{exePath}\" {ElevateArgument}" : $"\"{exePath}\"";
 
     public static bool IsEnabled()
     {
@@ -23,15 +27,15 @@ public static class AutostartService
         return key?.GetValue(ValueName) is string;
     }
 
-    /// <summary>Writes or removes the Run value so it matches <paramref name="enabled"/>.</summary>
-    public static void SetEnabled(bool enabled)
+    /// <summary>Writes or removes the Run value so it matches <paramref name="enabled"/> and <paramref name="elevated"/>.</summary>
+    public static void SetEnabled(bool enabled, bool elevated = false)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true)
             ?? throw new InvalidOperationException($"Could not open HKCU\\{RunKeyPath} for writing.");
 
         if (enabled)
         {
-            key.SetValue(ValueName, BuildCommand(CurrentExePath));
+            key.SetValue(ValueName, BuildCommand(CurrentExePath, elevated));
         }
         else
         {

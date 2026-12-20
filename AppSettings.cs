@@ -11,6 +11,13 @@ public sealed class AppSettings
     /// <summary>Whether to start with Windows (HKCU Run key, see <see cref="AutostartService"/>).</summary>
     public bool AutoStart { get; set; }
 
+    /// <summary>
+    /// Whether the auto-start entry runs elevated: the Run value gets "-elevate"
+    /// and startup hands off to an elevated instance through UAC (UAC prompt at
+    /// logon). Only meaningful while <see cref="AutoStart"/> is true.
+    /// </summary>
+    public bool AutoStartElevated { get; set; }
+
     /// <summary>Virtual-key code of the switch key. Default VK_APPS (93), like lswitch.</summary>
     public int KeyCode { get; set; } = (int)Keys.Apps;
 }

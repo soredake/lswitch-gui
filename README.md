@@ -27,11 +27,13 @@ spawned, or signalled.
 
 Right-click the tray icon:
 
-- **Enabled** — on/off for the keyboard hook (tray icon shows `EN` / `OFF`).
-- **Start with Windows** — auto-start on/off via `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
-- **Choose switch key** — curated VK list (default: Menu/Apps `93`, like lswitch; Caps Lock `20` is the classic alternative).
-- **Settings...** — window with the same three options; changes apply immediately, closing it keeps the app in the tray.
-- **Exit** — quits.
+- **Enabled** - on/off for the keyboard hook (tray icon shows `EN` / `OFF`).
+- **Restart as administrator...** - relaunch elevated through UAC so the hook also works while an elevated window is in the foreground (shows *Running as administrator* when already elevated).
+- **Start with Windows** - auto-start on/off via `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- **Elevate on autostart** - the Run entry carries `-elevate`, so startup hands off to an elevated instance (UAC prompt at logon). Superf4's approach.
+- **Choose switch key** - curated VK list (default: Menu/Apps `93`, like lswitch; Caps Lock `20` is the classic alternative). A key captured in Settings shows up here too.
+- **Settings...** - window with the same options; changes apply immediately, closing it keeps the app in the tray.
+- **Exit** - quits.
 
 Double-clicking the tray icon also opens Settings, as does starting the app
 with `--settings`.
@@ -55,16 +57,23 @@ and the [key code table](https://www.foreui.com/articles/Key_Code_Table.htm):
 | Right Alt | 165 |
 
 Letters/digits and the Win keys are deliberately not offered: the hook swallows
-the switch key, so choosing one would break typing / the Start menu. Any other
-VK code can be used by editing `KeyCode` in settings.json directly — it shows
-up as a “Custom key” entry in the UI.
+the switch key, so choosing one would break typing / the Start menu.
+
+Any other VK code (function keys, media keys, F13-F24, ...) can be picked with
+**Choose any key...** in Settings: press the key in the small dialog and it is
+stored as a custom entry. The same warning applies - the key is swallowed.
 
 ## Settings & auto-start
 
-- Settings: `%APPDATA%\lswitch-gui\settings.json` (`Enabled`, `AutoStart`, `KeyCode`).
+- Settings: `%APPDATA%\lswitch-gui\settings.json` (`Enabled`, `AutoStart`,
+  `AutoStartElevated`, `KeyCode`). Missing or unknown values fall back to defaults.
 - Auto-start: value `lswitch-gui` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
-  pointing at the current exe path. Moving the exe and restarting repairs a stale entry.
+  pointing at the current exe path (`"exe" -elevate` when *Elevate on autostart* is on).
+  Moving the exe and restarting repairs a stale entry.
   Run the published exe (not `dotnet run`) for a stable auto-start path.
+- Elevation: *Restart as administrator...* runs the exe through the UAC `runas`
+  verb and exits the current instance; declining UAC keeps the old one running.
+  The `-elevate` startup argument does the same handoff at logon.
 
 ## Build & run
 
@@ -86,6 +95,7 @@ WinForms); it needs no .NET installation on the target machine.
 ## Limitations
 
 - Windows only; one switch key, like lswitch.
-- Only the first instance runs (a second launch exits silently).
+- Only the first instance runs (a second launch exits silently; an elevated
+  instance waits up to 5 s for the non-elevated one to hand over).
 - Synthetic/injected keystrokes are ignored by the hook (no retrigger loops).
 - Uninstall: untick *Start with Windows*, Exit, then delete the exe and `%APPDATA%\lswitch-gui`.
