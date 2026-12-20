@@ -89,6 +89,43 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 .\bin\Release\net10.0-windows\win-x64\publish\lswitch-gui.exe
 ```
 
+## Installer
+
+`installer\lswitch-gui.iss` is an [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+script modelled on soredake's Telegram and syncplay setups. It installs per-user
+(`PrivilegesRequired=lowest`, no UAC), so the tray app and its own elevation
+model are unaffected.
+
+```powershell
+winget install JRSoftware.InnoSetup   # once, on the build machine only
+powershell -File tools\make-installer.ps1
+```
+
+Inno Setup is a *build-time* tool: end users never need it, winget, or .NET —
+the installer ships the self-contained exe. Any way of getting ISCC works
+(`jrsoftware.org` download, `choco install innosetup`, already installed).
+
+`tools\make-installer.ps1` publishes the self-contained single-file exe to
+`publish\`, renders `installer\app.ico` from the same design as the tray icon
+(`tools\make-icon.ps1`), and compiles `dist\lswitch-gui-<version>-setup.exe`
+(~45 MB). Options: `-SkipPublish` to reuse `publish\`, `-SkipCompile` to stop
+after publishing. The version comes from `<Version>` in the csproj.
+
+Installer behaviour:
+
+- Installs to `{autopf}\lswitch-gui` (per-user `%LOCALAPPDATA%\Programs`), with
+  Start-menu shortcut and an optional desktop icon.
+- Optional *Start lswitch-gui when you sign in* task writes the HKCU Run value
+  only when one does not exist yet, so it never overrides the tray's
+  *Elevate on autostart* (`-elevate`) choice.
+- UI in English, Ukrainian, Russian, German, Spanish, French, Portuguese,
+  Polish, Turkish, Japanese and Korean; the language follows Windows.
+- Upgrades close a running instance and restart it afterwards (the app has no
+  main window that RestartManager could close in silent installs); uninstall
+  also stops it.
+- Settings in `%APPDATA%\lswitch-gui` survive upgrades and uninstall.
+
+
 The self-contained single-file exe is ~116 MB (bundles the .NET runtime and
 WinForms); it needs no .NET installation on the target machine.
 
