@@ -59,7 +59,10 @@ Compression=lzma2/max
 SolidCompression=yes
 ; Classic (native) controls: the custom-drawn modern controls left the Select
 ; Language dialog unresponsive (OK dead, dropdown collapsing) on some systems.
-WizardStyle=classic
+; excludelightcontrols also disables Inno's custom styling of the remaining
+; controls (the /NOSTYLE behaviour): with styling on, the tasks checklist
+; rendered empty and Next did nothing on some systems.
+WizardStyle=classic excludelightcontrols
 WizardImageFile=wizard.png
 WizardSmallImageFile=wizard-small.png
 SetupIconFile=app.ico
