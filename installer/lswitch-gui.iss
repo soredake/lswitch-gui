@@ -130,3 +130,14 @@ begin
   Result := '';
   AppWasRunning := StopApp;
 end;
+
+{ Stop the tray app before uninstalling so the exe is not locked, and remove
+  the autostart Run value even if the app (not the installer) created it last.
+  Settings in %APPDATA% are deliberately kept. }
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    StopApp;
+  if CurUninstallStep = usPostUninstall then
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#AppName}');
+end;

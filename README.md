@@ -121,9 +121,10 @@ Installer behaviour:
 - UI in English, Ukrainian, Russian, German, Spanish, French, Portuguese,
   Polish, Turkish, Japanese and Korean; the language follows Windows.
 - Upgrades close a running instance and restart it afterwards (the app has no
-  main window that RestartManager could close in silent installs); uninstall
-  also stops it.
-- Settings in `%APPDATA%\lswitch-gui` survive upgrades and uninstall.
+  main window that RestartManager could close in silent installs). Uninstall
+  also stops a running instance and removes the autostart Run entry.
+- Settings in `%APPDATA%\lswitch-gui` survive upgrades and uninstall; delete
+  that folder manually for a complete removal.
 
 
 The self-contained single-file exe is ~116 MB (bundles the .NET runtime and
@@ -135,4 +136,5 @@ WinForms); it needs no .NET installation on the target machine.
 - Only the first instance runs (a second launch exits silently; an elevated
   instance waits up to 5 s for the non-elevated one to hand over).
 - Synthetic/injected keystrokes are ignored by the hook (no retrigger loops).
-- Uninstall: untick *Start with Windows*, Exit, then delete the exe and `%APPDATA%\lswitch-gui`.
+- Without the installer, removal is manual: untick *Start with Windows*, Exit,
+  then delete the exe and `%APPDATA%\lswitch-gui`.
