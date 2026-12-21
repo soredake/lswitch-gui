@@ -60,6 +60,8 @@ SolidCompression=yes
 ; Classic (native) controls: the custom-drawn modern controls left the Select
 ; Language dialog unresponsive (OK dead, dropdown collapsing) on some systems.
 WizardStyle=classic
+WizardImageFile=wizard.png
+WizardSmallImageFile=wizard-small.png
 SetupIconFile=app.ico
 
 [Languages]
