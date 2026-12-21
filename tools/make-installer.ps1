@@ -16,7 +16,6 @@ $root = Split-Path -Parent $PSScriptRoot
 $csproj = Join-Path $root 'lswitch-gui.csproj'
 $iss = Join-Path $root 'installer\lswitch-gui.iss'
 $publishDir = Join-Path $root 'publish'
-$icon = Join-Path $root 'installer\app.ico'
 
 $version = ([xml](Get-Content $csproj)).Project.PropertyGroup.Version
 if (-not $version) { throw "No <Version> in $csproj" }
@@ -33,10 +32,6 @@ if (-not $SkipPublish) {
 
 $exe = Join-Path $publishDir 'lswitch-gui.exe'
 if (-not (Test-Path $exe)) { throw "Missing $exe - run without -SkipPublish" }
-
-if (-not (Test-Path $icon)) {
-    & (Join-Path $PSScriptRoot 'make-icon.ps1') -Out $icon
-}
 
 if ($SkipCompile) { return }
 

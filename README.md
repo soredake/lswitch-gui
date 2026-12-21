@@ -106,10 +106,11 @@ the installer ships the self-contained exe. Any way of getting ISCC works
 (`jrsoftware.org` download, `choco install innosetup`, already installed).
 
 `tools\make-installer.ps1` publishes the self-contained single-file exe to
-`publish\`, renders `installer\app.ico` from the same design as the tray icon
-(`tools\make-icon.ps1`), and compiles `dist\lswitch-gui-<version>-setup.exe`
-(~45 MB). Options: `-SkipPublish` to reuse `publish\`, `-SkipCompile` to stop
-after publishing. The version comes from `<Version>` in the csproj.
+`publish\` and compiles `dist\lswitch-gui-<version>-setup.exe` (~45 MB).
+The application icon (`installer\app.ico`) is embedded into both the app exe
+(`<ApplicationIcon>`) and the installer. Options: `-SkipPublish` to reuse
+`publish\`, `-SkipCompile` to stop after publishing. The version comes from
+`<Version>` in the csproj.
 
 Installer behaviour:
 

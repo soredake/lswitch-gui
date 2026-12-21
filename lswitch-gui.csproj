@@ -12,6 +12,7 @@
     <Description>Windows tray GUI for switching input language with any key, inspired by Haali's lswitch.</Description>
     <Version>0.0.1</Version>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>installer\app.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>
