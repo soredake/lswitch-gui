@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LswitchGui;
 
@@ -22,14 +23,19 @@ public sealed class AppSettings
     public int KeyCode { get; set; } = (int)Keys.Apps;
 }
 
+/// <summary>
+/// Source-generated metadata for <see cref="AppSettings"/>. Using the context
+/// instead of reflection-based serialization keeps settings working under
+/// Native AOT, where reflection metadata is trimmed away.
+/// </summary>
+[JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true, WriteIndented = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class AppSettingsJsonContext : JsonSerializerContext
+{
+}
+
 public static class AppSettingsStore
 {
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        WriteIndented = true,
-    };
-
     public static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "lswitch-gui",
@@ -45,7 +51,7 @@ public static class AppSettingsStore
                 return new AppSettings();
             }
 
-            return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(effectivePath), Options)
+            return JsonSerializer.Deserialize(File.ReadAllText(effectivePath), AppSettingsJsonContext.Default.AppSettings)
                 ?? new AppSettings();
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
@@ -60,7 +66,7 @@ public static class AppSettingsStore
         var effectivePath = path ?? SettingsPath;
         Directory.CreateDirectory(Path.GetDirectoryName(effectivePath)!);
         var tempPath = effectivePath + ".tmp";
-        File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, Options));
+        File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, AppSettingsJsonContext.Default.AppSettings));
         File.Move(tempPath, effectivePath, overwrite: true);
     }
 }

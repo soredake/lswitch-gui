@@ -24,9 +24,9 @@ Write-Host "lswitch-gui $version"
 
 if (-not $SkipPublish) {
     if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
-    & dotnet publish $csproj -c Release -r win-x64 --self-contained true `
-        -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
-        -p:Version=$version -o $publishDir
+    # PublishAot and the size/trimming switches live in the csproj; AOT implies
+    # self-contained and produces a single native exe (no single-file bundle).
+    & dotnet publish $csproj -c Release -r win-x64 -p:Version=$version -o $publishDir
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
 }
 
