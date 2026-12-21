@@ -45,6 +45,10 @@ MinVersion=10.0
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
+; Only ask when language detection finds no match for the Windows UI language;
+; otherwise Setup silently uses the detected language.
+ShowLanguageDialog=auto
+
 ; Close the running tray app so the exe can be replaced on upgrade.
 CloseApplications=yes
 RestartApplications=yes
@@ -53,7 +57,9 @@ OutputDir=..\dist
 OutputBaseFilename={#AppName}-{#AppVersion}-setup
 Compression=lzma2/max
 SolidCompression=yes
-WizardStyle=modern
+; Classic (native) controls: the custom-drawn modern controls left the Select
+; Language dialog unresponsive (OK dead, dropdown collapsing) on some systems.
+WizardStyle=classic
 SetupIconFile=app.ico
 
 [Languages]
