@@ -139,3 +139,7 @@ WinForms); it needs no .NET installation on the target machine.
 - Synthetic/injected keystrokes are ignored by the hook (no retrigger loops).
 - Without the installer, removal is manual: untick *Start with Windows*, Exit,
   then delete the exe and `%APPDATA%\lswitch-gui`.
+
+## Licence
+
+Licensed under the GNU General Public License v3.0 — see [LICENSE](LICENSE).
