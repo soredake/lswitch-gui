@@ -30,6 +30,7 @@ public sealed class SettingsForm : Form
         _restartElevated = restartElevated;
 
         Text = "lswitch-gui — Settings";
+        Icon = IconFactory.EnabledIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;

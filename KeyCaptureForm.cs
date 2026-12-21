@@ -13,6 +13,7 @@ public sealed class KeyCaptureForm : Form
     public KeyCaptureForm()
     {
         Text = "Press a key";
+        Icon = IconFactory.EnabledIcon;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;

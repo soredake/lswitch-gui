@@ -15,4 +15,11 @@
     <ApplicationIcon>installer\app.ico</ApplicationIcon>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Same artwork embedded as a resource so tray/form icons can use it at runtime. -->
+    <EmbeddedResource Include="installer\app.ico">
+      <LogicalName>lswitch-gui.ico</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

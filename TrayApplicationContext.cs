@@ -19,8 +19,8 @@ public sealed class TrayApplicationContext : ApplicationContext
     private readonly ToolStripMenuItem _autoStartItem = new("Start with Windows");
     private readonly ToolStripMenuItem _autoStartElevatedItem = new("Elevate on autostart");
     private readonly ToolStripMenuItem _keyMenu = new("Choose switch key");
-    private readonly Icon _enabledIcon = IconFactory.Create(enabled: true);
-    private readonly Icon _disabledIcon = IconFactory.Create(enabled: false);
+    private readonly Icon _enabledIcon = IconFactory.EnabledIcon;
+    private readonly Icon _disabledIcon = IconFactory.DisabledIcon;
     private SettingsForm? _settingsForm;
     private string? _autoStartError;
     private bool _exiting;
