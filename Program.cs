@@ -100,6 +100,8 @@ internal static class Program
     {
         var version = typeof(Program).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        // Strip the SourceLink commit suffix ("0.0.1+abc1234") so --version matches the installer version.
+        version = version?.Split('+')[0];
         return version ?? typeof(Program).Assembly.GetName().Version?.ToString() ?? "0.0.0";
     }
 }
